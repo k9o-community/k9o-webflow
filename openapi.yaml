@@ -1,0 +1,203 @@
+openapi: "3.1.0"
+info:
+  title: Webflow Runtime API
+  description: |
+    Webflow form submission ingestion + CMS write-back via OAuth integration.
+
+    OpenAPI 3.1.0 +
+    v2.5.68 server URL grammar + snake_case operationId + grounded schemas +
+    K9oErrorEnvelope component per broadcast-011 Rule 1+2.
+  version: "1.0.0"
+  contact: { name: Kilimanjaro, url: https://kilimanjaro.dev }
+
+servers:
+  - url: "{baseUrl}/@{projectSlug}/extensions/webflow/v1"
+    description: Webflow Runtime API (project-scoped, v2.5.68 URL grammar)
+    variables:
+      baseUrl:
+        default: "https://{orgSlug}.{apiHost}"
+        description: Org-scoped API base per subdomain routing mode
+      projectSlug:
+        default: "my-project"
+        description: Project slug (kebab-case; `[a-z][a-z0-9-]{1,62}`)
+
+tags:
+  - { name: lifecycle }
+  - { name: webhook }
+  - { name: sync }
+  - { name: cms }
+
+paths:
+
+  /install:
+    post:
+      operationId: install
+      summary: Install / re-install extension
+      tags: [lifecycle]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /uninstall:
+    post:
+      operationId: uninstall
+      summary: Uninstall extension
+      tags: [lifecycle]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /oauth/complete:
+    post:
+      operationId: oauth_complete
+      summary: Complete OAuth installation
+      tags: [lifecycle]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /webflow:
+    post:
+      operationId: webhook_receive
+      summary: Webhook ingress (signature verified at gateway)
+      tags: [webhook]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /sync/status:
+    get:
+      operationId: sync_status
+      summary: Get per-account sync state
+      tags: [sync]
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /cms/collections/{collection_id}/items:
+    post:
+      operationId: cms_items_create
+      summary: Create CMS item
+      tags: [cms]
+      parameters:
+        - { name: collection_id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /cms/collections/{collection_id}/items/{item_id}:
+    put:
+      operationId: cms_items_update
+      summary: Update CMS item
+      tags: [cms]
+      parameters:
+        - { name: collection_id, in: path, required: true, schema: { type: string } }
+        - { name: item_id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /cms/collections:
+    get:
+      operationId: cms_collections_list
+      summary: List collections
+      tags: [cms]
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+components:
+  schemas:
+    K9oErrorEnvelope:
+      type: object
+      required: [ok, error, code]
+      properties:
+        ok: { type: boolean, enum: [false] }
+        error: { type: string }
+        code:
+          type: string
+          enum:
+            - K9O_VALIDATION_ERROR
+            - K9O_UNAUTHORIZED
+            - K9O_FORBIDDEN
+            - K9O_NOT_FOUND
+            - K9O_RATE_LIMITED
+            - K9O_BFF_INTERNAL_ERROR
+            - K9O_WEBHOOK_SIGNATURE_INVALID
+            - WEBFLOW_TOKEN_EXPIRED
+            - WEBFLOW_SITE_NOT_FOUND
+            - WEBFLOW_COLLECTION_SCHEMA_MISMATCH
